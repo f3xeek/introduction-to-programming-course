@@ -35,8 +35,25 @@ The script also needs pandas available before the saved report can be checked
 
 Predicted selected labels and sizes at an individual limit of 250 MB, before running:
 
+H1 at 250 MB then H3 at 150 MB then the second H1 at 100 MB
+The first H1 is exactly at both limits so it should be included
+H2 should be excluded because 800 MB is above the size limit even though its cloud percentage is low
+
 Observed saved rows, and any explanation of a mismatch:
+
+The saved CSV had H1 at 250 MB then H3 at 150 MB then H1 at 100 MB which matches the prediction
+Both H1 records stayed in the result and H2 was excluded
+The script ran using the sP environment and the saved report had the columns scene_id and size_mb
 
 Prediction and observed result at 100 MB:
 
+I expect only the second H1 at 100 MB to remain
+H3 should be excluded because 150 MB is above the new limit
+The saved report had only H1 at 100 MB as expected
+I restored the size setting to 250 MB and ran the script again so the final report has all three selected records
+
 One suggestion I accepted or changed and the example that checked it, or my own check if I used no LLM:
+
+I used an LLM to help write the loop and accepted its suggestion to check ELIGIBLE and the size limit together
+The first H1 with cloud_percent 20 and size_mb 250 checked that equality is allowed
+Keeping both H1 records also checked that repeated labels are treated as seperate records

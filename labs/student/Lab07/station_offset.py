@@ -17,8 +17,8 @@ def read_positions(input_path):
     positions = pd.read_csv(input_path, parse_dates=["date"])
     positions = positions.sort_values("date")
 
-    # A. Add east_mm and north_mm by converting the two position columns.
-
+    positions["east_mm"] = positions["east_m"] * 1000
+    positions["north_mm"] = positions["north_m"] * 1000
     return positions
 
 
@@ -36,6 +36,7 @@ def plot_time_series(positions, station_id, event_date, output_path, reference_d
     plt.xlabel("Date")
     plt.ylabel("East position (mm)")
     plt.title(title)
+    plt.plot(positions["date"], positions["east_mm"], marker='o', linestyle='none')
     plt.savefig(output_path.with_stem(f"{output_path.stem}_east"), dpi=160)
     plt.close()
 
@@ -46,6 +47,7 @@ def plot_time_series(positions, station_id, event_date, output_path, reference_d
     plt.xlabel("Date")
     plt.ylabel("North position (mm)")
     plt.title(title)
+    plt.plot(positions["date"], positions["north_mm"], marker='o', linestyle='none')
     plt.savefig(output_path.with_stem(f"{output_path.stem}_north"), dpi=160)
     plt.close()
 
@@ -53,9 +55,18 @@ def plot_time_series(positions, station_id, event_date, output_path, reference_d
 def estimate_offset(positions, before_date, after_date):
     """Return the signed offset components in mm, or None without a comparison."""
     # C1. Use the date column to select the before and after rows.
+    before = positions.where(positions["date"] == before_date).dropna(how="all")
+    after = positions.where(positions["date"] == after_date).dropna(how="all")
     # C2. Check that each selection contains exactly one row.
+    if len(before) != 1 or len(after) != 1:
+        print("length is incorrect")
+        return None
     # C3. Return a dictionary with delta_east_mm and delta_north_mm.
-    return None
+    before = before.iloc[0]
+    after = after.iloc[0]
+    delta_east = after["east_mm"] - before["east_mm"]
+    delta_north = after["north_mm"] - before["north_mm"]
+    return (delta_north, delta_east) 
 
 
 def main():
